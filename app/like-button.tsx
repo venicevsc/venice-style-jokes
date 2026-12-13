@@ -6,12 +6,14 @@ import { createClient } from "@/lib/supabase/client";
 import styles from "./page.module.css";
 
 type Props = {
+  captionId: number;
   photoId: number;
   isLoggedIn: boolean;
   initiallyLiked: boolean;
 };
 
 export default function LikeButton({
+  captionId,
   photoId,
   isLoggedIn,
   initiallyLiked,
@@ -39,20 +41,19 @@ export default function LikeButton({
       return;
     }
 
-    if (liked) {
-      await supabase
-        .from("likes")
-        .delete()
-        .eq("user_id", user.id)
-        .eq("photo_id", photoId);
-      setLiked(false);
-    } else {
-      await supabase.from("likes").insert({
-        user_id: user.id,
-        photo_id: photoId,
-      });
-      setLiked(true);
-    }
+    // A like is for this one caption; the photo is kept for per-photo totals.
+    const { error } = liked
+      ? await supabase
+          .from("likes")
+          .delete()
+          .eq("user_id", user.id)
+          .eq("caption_id", captionId)
+      : await supabase.from("likes").insert({
+          user_id: user.id,
+          photo_id: photoId,
+          caption_id: captionId,
+        });
+    if (!error) setLiked(!liked);
 
     setPending(false);
   };

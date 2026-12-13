@@ -132,7 +132,7 @@ export default async function Home({
     user
       ? supabase
           .from("likes")
-          .select("photo_id")
+          .select("caption_id")
           .then((res) => res.data ?? [])
       : [],
   ]);
@@ -143,7 +143,7 @@ export default async function Home({
   const voteById = new Map<number, number>(
     myVotes.map((v) => [v.caption_id as number, v.vote as number]),
   );
-  const likedPhotoIds = new Set<number>(myLikes.map((l) => l.photo_id as number));
+  const likedCaptionIds = new Set<number>(myLikes.map((l) => l.caption_id as number));
 
   // One post per caption, so each joke is voted on by itself.
   const score = (caption: Caption) => scoreById.get(caption.id) ?? 0;
@@ -170,13 +170,9 @@ export default async function Home({
       .flat()
       .sort((a, b) => score(b.caption) - score(a.caption) || newest(a.caption, b.caption));
   } else {
-    // Round-robin, newest first, so the same photo doesn't show up several times in a row.
-    feed = [];
-    for (let round = 0; queues.some((q) => q.length > round); round++) {
-      for (const queue of queues) {
-        if (queue[round]) feed.push(queue[round]);
-      }
-    }
+    // Newest upload first, with all of its captions side by side, so everything
+    // you just posted is visible at the top.
+    feed = queues.flat();
   }
 
   const postOfTheDay = findPostOfTheDay(
@@ -322,9 +318,10 @@ export default async function Home({
                 )}
                 {photo && (
                   <LikeButton
+                    captionId={caption.id}
                     photoId={photo.id}
                     isLoggedIn={!!user}
-                    initiallyLiked={likedPhotoIds.has(photo.id)}
+                    initiallyLiked={likedCaptionIds.has(caption.id)}
                   />
                 )}
               </div>

@@ -51,7 +51,8 @@ makes these jokes work and writing it down ([`lib/venice-style.ts`](lib/venice-s
 ## Running it locally
 
 1. Run the SQL files in `supabase/` in your Supabase project: `schema.sql`, `auth_profiles.sql`,
-   `likes.sql`, `assignment4.sql`, then `chat_jokes.sql`.
+   `likes.sql`, `assignment4.sql`,
+   `chat_jokes.sql`, then `likes_per_caption.sql`.
 2. Create `.env.local` with `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` and
    `GEMINI_API_KEY`.
 3. `npm install`, then `npm run dev`.

@@ -15,13 +15,14 @@ type Upload = {
   captions: Caption[];
 };
 
-type LikedPhoto = {
-  photo_id: number;
+// A like is for one caption, shown with the photo it was written for.
+type LikedCaption = {
+  caption_id: number;
+  captions: Caption | null;
   photos: {
     id: number;
     image_url: string;
     alt_text: string | null;
-    captions: Caption[];
   } | null;
 };
 
@@ -53,11 +54,11 @@ export default async function DashboardPage() {
       supabase
         .from("likes")
         .select(
-          "photo_id, photos(id, image_url, alt_text, captions(id, caption_text))",
+          "caption_id, captions(id, caption_text), photos(id, image_url, alt_text)",
         )
         .eq("user_id", user.id)
         .order("created_at", { ascending: false })
-        .returns<LikedPhoto[]>(),
+        .returns<LikedCaption[]>(),
       supabase.rpc("generations_remaining"),
     ]);
 
@@ -140,23 +141,16 @@ export default async function DashboardPage() {
           <div className={styles.grid}>
             {likes.map(
               (like) =>
-                like.photos && (
-                  <div key={like.photo_id} className={styles.card}>
+                like.photos &&
+                like.captions && (
+                  <div key={like.caption_id} className={styles.card}>
                     {/* eslint-disable-next-line @next/next/no-img-element */}
                     <img
                       className={styles.photo}
                       src={like.photos.image_url}
                       alt={like.photos.alt_text ?? "Liked photo"}
                     />
-                    <ul className={styles.captions}>
-                      {like.photos.captions.map((caption) => (
-                        <li key={caption.id}>
-                          <span className={styles.captionText}>
-                            {caption.caption_text}
-                          </span>
-                        </li>
-                      ))}
-                    </ul>
+                    <p className={styles.postCaption}>{like.captions.caption_text}</p>
                   </div>
                 ),
             )}
